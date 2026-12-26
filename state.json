@@ -7,7 +7,7 @@
    "text": "Vaqt — inson hayotidagi eng bebaho ne'mat. Abdul Fattoh Abu G'uddaning «Ulamolar nazdida vaqtning qadri» kitobi aynan shu haqiqatning mohiyatini ochib beradi. Muallif islom tarixidagi buyuk allomalar, muhaddislar va faqihlarning vaqtga qanday munosabatda bo'lganini hayotiy misollar orqali ko'rsatadi.\n\nKitobda umrning o'tkinchiligi, vaqtning ortga qaytmasligi hamda o'tgan azizlarning har bir daqiqani ilm, ijod va ezgu amallarga sarflagani yorqin aks etgan. Bu asar har bir o'quvchini g'aflatdan uyg'onishga, kun tartibini to'g'ri rejalashtirishga va umrni foydali ishlarga bag'ishlashga chorlaydi.",
    "query": "ancient open book",
    "photo": "",
-   "status": "approved",
+   "status": "published",
    "msg": 21
   },
   {
@@ -231,7 +231,7 @@
  ],
  "style": "",
  "style_date": "2026-12-25",
- "last_pub": "",
+ "last_pub": "2026-12-26",
  "reminded": "",
  "auto_try": "2026-12-25"
 }

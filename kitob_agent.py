@@ -1,5 +1,5 @@
 """Kitob-agent: kitob topadi, o'qiydi, post tayyorlaydi, tasdiqdan keyin kanalga chiqaradi."""
-import csv, gzip, io, json, os, random, re, time
+import csv, gzip, io, json, os, random, re, sys, time
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -183,8 +183,7 @@ def make_posts(title, text, first=False):
         "Iqtibos postida quote_original maydoniga kitobdagi gapni (1-2 gap) AYNAN ko'chir, "
         "text ichida uning tarjimasini ber.\n"
         f"Uslub qoidalari:\n{state['style']}\n"
-        'Format: {"posts":[{"type":"summary|idea|quote","text":"","quote_original":"",'
-        '"image_query":"2-3 inglizcha so\'z"}]}')["posts"]
+        'Format: {"posts":[{"type":"summary|idea|quote","text":"","quote_original":""}]}')["posts"]
 
     book = norm(text)
     good = [p for p in posts if p["type"] != "quote"
@@ -201,7 +200,7 @@ def make_posts(title, text, first=False):
     added = []
     for p in good:
         added.append({"id": state["next_id"], "text": p["text"][:1024],
-                               "query": p.get("image_query") or "book", "photo": "",
+                               "photo": "",
                                "status": "new"})
         state["next_id"] += 1
     if first:
@@ -215,38 +214,15 @@ def make_posts(title, text, first=False):
     say(f"✅ {len(good)} ta post tayyor. Tekshiruvdan o'tmagan iqtiboslar: {len(posts) - len(good)}")
 
 
-# ---------- Rasm (Openverse: faqat erkin litsenziyali CC0 / public domain) ----------
-def find_image(query):
-    try:
-        res = requests.get("https://api.openverse.org/v1/images/", headers=UA, timeout=30,
-                           params={"q": query, "license": "cc0,pdm", "page_size": 10}).json()["results"]
-        item = random.choice(res)
-        r = requests.get(item.get("thumbnail") or item["url"], headers=UA, timeout=30)
-        r.raise_for_status()
-        return r.content
-    except Exception as e:
-        print("Rasm topilmadi:", e)
-        return None
-
-
 # ---------- Tasdiqlash ----------
 def preview(p):
     kb = {"inline_keyboard": [
         [{"text": "✅ Tasdiqlash", "callback_data": f"ok:{p['id']}"},
          {"text": "❌ O'chirish", "callback_data": f"no:{p['id']}"}],
         [{"text": "🔁 Qayta yozish", "callback_data": f"re:{p['id']}"},
-         {"text": "🖼 Boshqa rasm", "callback_data": f"img:{p['id']}"}]]}
-    image = None if p["photo"] else find_image(p["query"])
-    if p["photo"] or image:
-        extra = {"photo": p["photo"]} if p["photo"] else {}
-        files = {"photo": ("rasm.jpg", image)} if image else None
-        try:
-            m = tg("sendPhoto", files=files, chat_id=ADMIN, caption=p["text"],
-                   reply_markup=kb, **extra)
-            p["photo"] = m["photo"][-1]["file_id"]
-        except RuntimeError as e:
-            print(e)
-            m = tg("sendMessage", chat_id=ADMIN, text=p["text"], reply_markup=kb)
+         {"text": "🗑 Rasmni olib tashlash", "callback_data": f"img:{p['id']}"}]]}
+    if p["photo"]:
+        m = tg("sendPhoto", chat_id=ADMIN, photo=p["photo"], caption=p["text"], reply_markup=kb)
     else:
         m = tg("sendMessage", chat_id=ADMIN, text=p["text"], reply_markup=kb)
     p["msg"] = m["message_id"]
@@ -262,7 +238,7 @@ def offer():
 
 def publish():
     now = datetime.now(TZ)
-    if now.hour != 11 or (state["last_pub"] and
+    if not 11 <= now.hour < 15 or (state["last_pub"] and
             (now.date() - date.fromisoformat(state["last_pub"])).days < 2):
         return
     p = next((p for p in state["posts"] if p["status"] == "approved"), None)
@@ -329,6 +305,8 @@ def handle(u):
         if "photo" in m and target:
             target["photo"] = m["photo"][-1]["file_id"]
             preview(target)
+        elif "photo" in m:
+            say("Rasmni kerakli postga reply (javob) qilib yuboring.")
         elif "document" in m:
             read_document(m["document"])
         elif m.get("text", "").startswith("/kitob"):
@@ -343,32 +321,55 @@ def handle(u):
             counts = {s: sum(p["status"] == s for p in state["posts"])
                       for s in ("new", "pending", "approved", "published")}
             say(f"Holat: {counts}\n/kitob nomi: siz tanlagan kitob\n/yangi: agent o'zi tanlaydi\nPDF/TXT: o'z kitobingiz\n"
-                "Postga rasm bilan reply: rasmni almashtirish")
+                "Postga rasm bilan reply: rasm qo\'shish")
+
+
+def step(wait):
+    publish()
+    learn_style()
+    active = any(p["status"] in ("new", "pending", "approved") for p in state["posts"])
+    if not active and state["auto_try"] != today():
+        state["auto_try"] = today()
+        save()
+        make_posts(*find_book())
+    offer()
+    updates = tg("getUpdates", offset=state["offset"], timeout=wait)
+    for u in updates:
+        state["offset"] = u["update_id"] + 1
+        save()
+        handle(u)
+    return bool(updates)
+
+
+def report(e):
+    err = str(e).replace(TOKEN, "***")
+    print("Xato:", err)
+    try:
+        say(f"⚠️ Xato: {err[:500]}")
+    except Exception:
+        pass
 
 
 def main():
+    if "--once" in sys.argv:            # GitHub Actions: ishni bajarib, to'xtaydi
+        end = time.time() + 600
+        try:
+            while step(60) and time.time() < end:
+                pass
+            offer()
+            publish()
+        except Exception as e:
+            report(e)
+            sys.exit(1)
+        finally:
+            save()
+        return
     say("Kitob-agent ishga tushdi. /holat")
     while True:
         try:
-            publish()
-            learn_style()
-            active = any(p["status"] in ("new", "pending", "approved") for p in state["posts"])
-            if not active and state["auto_try"] != today():
-                state["auto_try"] = today()
-                save()
-                make_posts(*find_book())
-            offer()
-            for u in tg("getUpdates", offset=state["offset"], timeout=30):
-                state["offset"] = u["update_id"] + 1
-                save()
-                handle(u)
+            step(30)
         except Exception as e:
-            err = str(e).replace(TOKEN, "***")
-            print("Xato:", err)
-            try:
-                say(f"⚠️ Xato: {err[:500]}")
-            except Exception:
-                pass
+            report(e)
             time.sleep(60)
 
 

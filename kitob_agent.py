@@ -16,6 +16,7 @@ TOPICS = os.getenv("TOPICS", "self-improvement, psychology, business")
 STYLE_CHANNELS = [c.strip().lstrip("@") for c in os.getenv("STYLE_CHANNELS", "").split(",") if c.strip()]
 MODEL = os.getenv("MODEL", "gemini-3.8-flash")
 GEMINI_KEY = os.environ["GEMINI_API_KEY"]
+FALLBACK = "gemini-3.5-flash-lite"
 TZ = ZoneInfo("Asia/Tashkent")
 MAX_BOOK = 400_000                              # o'qiladigan belgilar (xarajat shunga bog'liq)
 UA = {"User-Agent": "kitob-agent/1.0"}
@@ -57,8 +58,9 @@ def ask(prompt, max_tokens=8000):
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"maxOutputTokens": max(max_tokens, 8000)}}
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    for wait in (30, 90, None):                 # band bo'lsa yoki limit bo'lsa qayta urinadi
+    # asosiy model band yoki limiti tugagan bo'lsa, zaxira modelga o'tadi
+    for model, wait in ((MODEL, 20), (MODEL, 5), (FALLBACK, 60), (FALLBACK, None)):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         r = requests.post(url, json=body, headers={"x-goog-api-key": GEMINI_KEY}, timeout=600)
         if r.status_code not in (429, 500, 503) or wait is None:
             break
@@ -147,16 +149,19 @@ def load_book(book):
 
 
 def search_book(query):
-    title = ask("Kitob so'rovini inglizcha asl nomidagi asosiy so'zlar va muallif familiyasiga "
-                f"aylantir. 2-4 so'z, faqat so'zlar: {query}", 2000)
-    words = re.findall(r"\w+", title.lower())
-    books = []
+    title = ask("Kitob so'rovini Project Gutenberg qidiruvi uchun inglizcha yozuvga aylantir. "
+                "Kitob bo'lsa: asl nomining asosiy so'zlari. Shaxs ismi bo'lsa: faqat ismi va "
+                "familiyasi (to'g'ri imloda). Ortiqcha so'z qo'shma, faqat qidiruv so'zlari: "
+                f"{query}", 2000)
+    words = set(re.findall(r"\w{3,}", title.lower())) - {"the", "and", "book"}
+    found = []
     for b in catalog():
-        hay = f"{b['title']} {b['authors']}".lower()
-        if words and all(w in hay for w in words):
-            books.append(b)
-            if len(books) == 5:
-                break
+        main = set(re.findall(r"\w+", f"{b['title']} {b['authors']}".lower()))
+        every = main | set(re.findall(r"\w+", b["about"]))
+        hits = len(words & every)
+        if hits and hits >= len(words) - (len(words) > 2):     # 3+ so'zda bittasi yetmasa mayli
+            found.append((-hits, -len(words & main), b["id"], b))
+    books = [f[3] for f in sorted(found)[:8]]
     if not books:
         return say("Bu kitob Project Gutenberg'da topilmadi. PDF yoki TXT faylini yuboring.")
     kb = [[{"text": f"{b['title'][:45]} ({b['authors'][:20]})",
@@ -310,7 +315,7 @@ def handle(u):
         elif "document" in m:
             read_document(m["document"])
         elif m.get("text", "").startswith("/kitob"):
-            query = m["text"][len("/kitob"):].strip()
+            query = re.sub(r"^\s*nomi\s*:?", "", m["text"][len("/kitob"):], flags=re.I).strip()
             if query:
                 search_book(query)
             else:
@@ -320,7 +325,7 @@ def handle(u):
         else:
             counts = {s: sum(p["status"] == s for p in state["posts"])
                       for s in ("new", "pending", "approved", "published")}
-            say(f"Holat: {counts}\n/kitob nomi: siz tanlagan kitob\n/yangi: agent o'zi tanlaydi\nPDF/TXT: o'z kitobingiz\n"
+            say(f"Holat: {counts}\n/kitob Abraham Lincoln: siz tanlagan kitob yoki shaxs\n/yangi: agent o'zi tanlaydi\nPDF/TXT: o'z kitobingiz\n"
                 "Postga rasm bilan reply: rasm qo\'shish")
 
 

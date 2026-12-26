@@ -1,6 +1,6 @@
 {
- "offset": 690850608,
- "next_id": 16,
+ "offset": 690850616,
+ "next_id": 34,
  "posts": [
   {
    "id": 1,
@@ -116,9 +116,119 @@
    "query": "sharp sword light",
    "photo": "",
    "status": "new"
+  },
+  {
+   "id": 16,
+   "text": "80-chi va 90-yillardagi xakerlik olamiga sayohat! Syuelett Dreyfus va Julian Assanj hammuallifligidagi «Underground» kitobi NASA, AQSh Energetika vazirligi va yirik banklarga kirib borgan yosh daholar hayotini ochib beradi. Asarda texnikadan tashqari, xakerlarning psixologiyasi, oilaviy fojialari, qaramligi va erkinlik uchun to'lagan badallari qiziqarli tarzda hikoya qilinadi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 17,
+   "text": "NASA va WANK qurti to'qnashuvi. 1989-yil oktabrida, Yupiterga «Galileo» apparati uchirilishiga soatlar qolganda, NASA SPAN tarmog'ini «WANK» nomli qurt egallab oldi. Ekranlarda yadro quroliga qarshi shiorlar va soxta ogohlantirishlar paydo bo'ldi. Tizim ma'murlari xavfni bartaraf etish uchun tun-u kun ishlashga majbur bo'lishgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 18,
+   "text": "WANK qurtidagi Avstraliya izi. NASA va AQSh Energetika vazirligini larzaga keltirgan qurt dastlab Fransiyadan yuborilgan deb o'ylangandi. Biroq tergov izlari unga Avstraliyadan kirilganini ko'rsatdi. Qurt banneridagi yozuvlar mashhur «Midnight Oil» guruhining qo'shiq matnlaridan olingan bo'lib, hujum jarayoni hatto «OILZ» deb nomlangan edi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 19,
+   "text": "1988-yilgi Avstraliya BBS madaniyati. Melburn o'sha davrda xakerlikning chinakam poytaxti edi. Shaxsiy kompyuterlar va modemlar orqali «Pacific Island» va «Zen» kabi BBS tarmoqlarida jamlangan yoshlar uchun bu tizimlar bilim almashish va yangi do'stlar orttirish maskani edi. Bu yerda asosiy qadriyat pul emas, balki texnik mahorat edi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 20,
+   "text": "Xakerlik odob-axloqi. Ilk avstraliyalik xakerlarning yozilmagan qoidalari qat'iy edi: tizimlarga zarar yetkazmaslik, ma'lumotlarni o'chirmaslik va bilimlarni bo'lishish. O'g'irlangan kartalardan tovarlar xarid qilish («karding») chinakam xakerlar orasida eng pastkash ish sanalgan. Ular o'zlarini o'g'ri emas, kashfiyotchi deb bilishgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 21,
+   "text": "Ijtimoiy muhandislik siri. O'smir xaker Mendax (Julian Assanj) OTC Minerva tizimi parolini qo'lga kiritish uchun g'ayrioddiy usul qo'llagan. Magnitofonda ofis shovqini va Shekspir asarlarini qo'yib, kattalardek ovozda telefon qilgan operator menejerni aldab, parolga ega chiqqan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 22,
+   "text": "Aloqa monopoliyasiga nafrat. Xakerlarning asosiy dushmani Avstraliya aloqa operatori Telecom edi. Liniyalardagi shovqinlar, daqiqabay to'lovlar va doimiy ta'qiblar tufayli xakerlar uni «Telescum» deb atashgan. Tarmoqni aylanib o'tish ular uchun o'ziga xos adolat tantanasi edi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 23,
+   "text": "Xalqaro xakerlar chorrahasi. Gamburgdagi «Altos» kompyuteri dunyodagi ilk global jonli chat vazifasini o'tagan. X.25 tarmog'i orqali AQSh, Yevropa va Avstraliyaning eng sara xakerlari muloqot qilib, yangi zaifliklarni muhokama qilishgan va kiber-guruhlar tuzishgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 24,
+   "text": "DEFCON dasturi faxri. Avstraliyalik xaker Force yaratgan DEFCON dasturi X.25 tarmog'ini skanerlab, tarmoq xaritasini tuzgan. Dasturning nufuzi shunchalik baland ediki, Amerikaning «Legion of Doom» guruhi yetakchilari ham uni so'rashgan, biroq muallif uni hech kimga bermagan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 25,
+   "text": "Citibank sirining fosh bo'lishi. Force DEFCON yordamida tasodifan Saudi-American bankining Citibank tarmog'iga kirib qoladi va minglab boy mijozlarning ma'lumotlarini qo'lga kiritadi. Bu bazaning tarqalishi AQSh Maxfiy xizmati qattiq qidiruviga sabab bo'lgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 26,
+   "text": "Qochqinlikdagi hayot. 18 yoshli amerikalik xaker Par (The Parmaster) ikki yildan ortiq Maxfiy xizmat ta'qibidan qochib, motellarda yashirinadi. U har bir ko'ringan odamni josus deb o'ylab, doimiy paranoyya va vahimada hayot kechirgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 27,
+   "text": "Rikers Island qamoqxonasi. Nyu-Yorkda qo'lga olingan Par mashhur Rikers qamoqxonasida zargarlik o'g'risi va seriyali qotil bilan birga «Dungeons and Dragons» o'ynagan. Bu holat xakerning sof texnik olamdan naqadar xavfli haqiqatga tushib qolganini ko'rsatadi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 28,
+   "text": "Xakerlarning «Muqaddas kosasi». Unix tizimlarida ishlovchi xakerlar uchun parollarni tezroq buzuvchi Deszip dasturi va «Zardoz» pochta arxivi eng qimmatli xazina hisoblangan. Ular bu fayllar uchun nufuzli ilmiy tashkilotlar kompyuterlariga ham hujum qilishgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 29,
+   "text": "Oila dardi va kiber-qaramlik. Onasidan ayrilgan va otasi og'ir xastalikka chalingan yosh xaker Electron real hayotdagi og'riqlardan qochish uchun kompyuterga yopishgan edi. U kuniga 14 soatlab ekranga termulib, NASA tizimlarini buzish orqaligina o'z qadrini his qilgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 30,
+   "text": "«Inson o'z qiyofasida gapirganda hammadan kam o'ziga o'xshaydi. Unga niqob bering, shunda u sizga bor haqiqatni aytadi». Oskar Uayldning bu so'zlari xakerlarning taxalluslar ortiga yashirinib o'z asl qiyofasini namoyon etishini ajoyib izohlaydi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 31,
+   "text": "«Eng muhim narsalar ko'zga ko'rinmaydi». Antuan de Sent-Ekzyuperining bu gapi kitobning bosh g'oyasi bo'lib, kiberolam ortida yotgan oddiy ko'z ilg'amaydigan insoniy tuyg'ular va sirlarni ifodalaydi.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 32,
+   "text": "«Esda tuting, kalamushlar poygasida g'olib bo'lsangiz ham, baribir kalamushligingizcha qolasiz». 1989-yilda NASA kompyuterlarini egallagan WANK qurti foydalanuvchilar ekraniga mana shunday istehzoli xabarlarni chiqarib turgan.",
+   "photo": "",
+   "status": "new"
+  },
+  {
+   "id": 33,
+   "text": "«Siz hammaga tinchlik zamoni haqida gapirasiz, keyin esa urushga tayyorgarlik ko'rasiz». WANK qurtining bu bosh shiori Avstraliya guruhi qo'shig'idan olingan bo'lib, xakerlarning yadroviy xavfga qarshi noroziligini bildirgan.",
+   "photo": "",
+   "status": "new"
   }
  ],
- "used": [],
+ "used": [
+  4686
+ ],
  "style": "",
  "style_date": "2026-12-25",
  "last_pub": "",

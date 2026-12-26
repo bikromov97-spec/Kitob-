@@ -1,5 +1,5 @@
 """Kitob-agent: kitob topadi, o'qiydi, post tayyorlaydi, tasdiqdan keyin kanalga chiqaradi."""
-import io, json, os, random, re, time
+import csv, gzip, io, json, os, random, re, time
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -99,46 +99,67 @@ def learn_style():
 
 
 # ---------- Kitob topish (Project Gutenberg: ochiq, bepul kitoblar) ----------
+def catalog():
+    """Project Gutenberg katalogi: bir marta yuklab olinadi va diskda saqlanadi."""
+    name = "pg_catalog.csv.gz"
+    if not os.path.exists(name):
+        r = requests.get("https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz",
+                         headers=UA, timeout=300)
+        r.raise_for_status()
+        with open(name + ".tmp", "wb") as f:
+            f.write(r.content)
+        os.replace(name + ".tmp", name)
+    with open(name, "rb") as f:
+        data = f.read()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
+        if row["Type"] == "Text" and row["Language"] == "en":
+            yield {"id": int(row["Text#"]), "title": " ".join(row["Title"].split()),
+                   "authors": row["Authors"],
+                   "about": f"{row['Subjects']} {row['Bookshelves']}".lower()}
+
+
 def find_book():
     word = ask(f"Mavzular: {TOPICS}. Project Gutenberg'da qidirish uchun bittasiga mos "
                f"bitta inglizcha so'z yoz (tasodifiy: {random.random()}). Faqat so'z.", 2000)
-    books = []
-    for key in ("topic", "search"):
-        res = requests.get("https://gutendex.com/books",
-                           params={key: word, "languages": "en"}, timeout=90).json()["results"]
-        books = [b for b in res if b["id"] not in state["used"]
-                 and any(k.startswith("text/plain") for k in b["formats"])]
-        if books:
-            break
+    key = word.strip(" .\"'\n").lower()
+    books = [b for b in catalog() if b["id"] not in state["used"]
+             and key in f"{b['title']} {b['about']}".lower()]
     if not books:
-        raise RuntimeError(f"'{word}' bo'yicha kitob topilmadi")
-    menu = "\n".join(f"{b['id']}: {b['title']}" for b in books[:20])
+        raise RuntimeError(f"'{key}' bo'yicha kitob topilmadi. /yangi bilan qayta urinib ko'ring.")
+    books = random.sample(books, min(30, len(books)))
+    menu = "\n".join(f"{b['id']}: {b['title']} - {b['authors']}" for b in books)
     pick = ask_json(f"Bugungi o'quvchiga eng foydali kitobni tanla.\n{menu}\n"
                     'Format: {"id": 123}', 4000)["id"]
     return load_book(next((b for b in books if b["id"] == pick), books[0]))
 
 
 def load_book(book):
-    url = next(v for k, v in book["formats"].items() if k.startswith("text/plain"))
-    r = requests.get(url, headers=UA, timeout=90)
+    n = book["id"]
+    r = requests.get(f"https://www.gutenberg.org/cache/epub/{n}/pg{n}.txt", headers=UA, timeout=120)
     r.raise_for_status()
-    text = r.content.decode("utf-8", "replace")
+    text = r.content.decode("utf-8-sig", "replace")
     text = re.split(r"\*\*\* ?START OF.*?\*\*\*", text, maxsplit=1)[-1]
     text = re.split(r"\*\*\* ?END OF", text)[0]
-    state["used"].append(book["id"])
-    author = ", ".join(a["name"] for a in book["authors"])
-    return f"{book['title']} ({author})", text
+    state["used"].append(n)
+    return f"{book['title']} ({book['authors']})", text
 
 
 def search_book(query):
-    title = ask("Kitob so'rovini Project Gutenberg qidiruvi uchun inglizcha asl nomi va muallif "
-                f"familiyasiga aylantir. Faqat qidiruv so'zlari: {query}", 2000)
-    res = requests.get("https://gutendex.com/books", params={"search": title},
-                       timeout=90).json()["results"]
-    books = [b for b in res if any(k.startswith("text/plain") for k in b["formats"])][:5]
+    title = ask("Kitob so'rovini inglizcha asl nomidagi asosiy so'zlar va muallif familiyasiga "
+                f"aylantir. 2-4 so'z, faqat so'zlar: {query}", 2000)
+    words = re.findall(r"\w+", title.lower())
+    books = []
+    for b in catalog():
+        hay = f"{b['title']} {b['authors']}".lower()
+        if words and all(w in hay for w in words):
+            books.append(b)
+            if len(books) == 5:
+                break
     if not books:
         return say("Bu kitob Project Gutenberg'da topilmadi. PDF yoki TXT faylini yuboring.")
-    kb = [[{"text": f"{b['title'][:45]} ({', '.join(a['name'] for a in b['authors'])[:20]})",
+    kb = [[{"text": f"{b['title'][:45]} ({b['authors'][:20]})",
             "callback_data": f"bk:{b['id']}"}] for b in books]
     tg("sendMessage", chat_id=ADMIN, reply_markup={"inline_keyboard": kb},
        text="Qaysi biri? Kerakligi bo'lmasa, PDF yoki TXT faylini yuboring.")
@@ -286,9 +307,8 @@ def handle(u):
         except RuntimeError:
             pass
         if action == "bk":
-            res = requests.get("https://gutendex.com/books", params={"ids": pid},
-                               timeout=90).json()["results"]
-            return make_posts(*load_book(res[0]), first=True)
+            book = next(b for b in catalog() if b["id"] == int(pid))
+            return make_posts(*load_book(book), first=True)
         if not p or p["status"] not in ("pending", "approved"):
             return
         if action in ("ok", "no"):

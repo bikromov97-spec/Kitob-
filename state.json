@@ -39,7 +39,7 @@
    "text": "Bir kunda o'rtacha 14 varaqdan asar yozish mumkinmi? Buyuk alloma Ibn Jarir Tabariyning mehnatsevarligi «Ulamolar nazdida vaqtning qadri» kitobida alohida e'tirof etiladi.\n\nAbdul Fattoh Abu G'udda yozishicha, shogirdlari Tabariyning balog'at yoshidan vafotigacha (86 yosh) yozgan asarlarini hisoblaganda, har bir kunga o'rtacha 14 varaqdan to'g'ri kelgan. Rivoyatlarga ko'ra, u qirq yil mobaynida har kuni 40 varaqdan yozgan bo'lib, umumiy mehnati qariyb 358 ming varaqni tashkil etgan. Tabariy jon taslim qilishidan bir soat oldin ham yangi eshitgan duosini qog'ozga tushirib qo'ygan edi.",
    "query": "vintage parchment pages",
    "photo": "AgACAgIAAxkDAAMfay5Fioz3z1el6X5vQZJrig50Kb8AAvAmaxvy5XBJd61v4ns83GABAAMCAAN4AAM9BA",
-   "status": "approved",
+   "status": "published",
    "msg": 34
   },
   {
@@ -231,7 +231,7 @@
  ],
  "style": "",
  "style_date": "2026-12-25",
- "last_pub": "2026-12-28",
+ "last_pub": "2026-12-30",
  "reminded": "",
  "auto_try": "2026-12-25"
 }

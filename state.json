@@ -47,7 +47,7 @@
    "text": "Bekorchi mehmonlar vaqtingizni o'g'irlayaptimi? Abdul Fattoh Abu G'uddaning «Ulamolar nazdida vaqtning qadri» kitobida Ibn Javziyning bunday paytda qo'llagan ajoyib usuli keltiriladi.\n\nAlloma behuda gaplar bilan vaqtni oladigan kishilardan qochishga uringan, biroq kelganlarni ranjitmaslik uchun suhbat chog'ida chuqur diqqat talab qilmaydigan ishlarni tayyorlab qo'ygan. Masalan, qog'oz qirqish, qalam yo'nish va daftarlarni tikish kabi mashg'ulotlarni aynan mehmonlar huzurida bajargan. Shu tariqa u biror daqiqasini ham boy bermagan.",
    "query": "sharpening quill pen",
    "photo": "",
-   "status": "approved",
+   "status": "published",
    "msg": 37
   },
   {
@@ -231,7 +231,7 @@
  ],
  "style": "",
  "style_date": "2026-12-25",
- "last_pub": "2026-12-30",
+ "last_pub": "2027-01-01",
  "reminded": "",
  "auto_try": "2026-12-25"
 }
